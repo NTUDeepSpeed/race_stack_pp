@@ -1,0 +1,121 @@
+# F1tenth
+
+## Demo
+```bash
+ros2 launch f1tenth_stack bringup_launch.py
+ros2 launch particle_filter localize_launch.py
+ros2 launch pure_pursuit pure_pursuit_launch.py
+```
+
+```bash
+ros2 run safety_node safety_node.py
+```
+
+ros2 launch state_estimation ekf.launch.py
+ros2 launch stanley_avoidance stanley_avoidance_launch.py
+
+===
+
+## Build
+F1Tenth Race Stack for Autonomous Navigation
+
+```bash
+colcon build --symlink-install # for editic src config directly
+```
+
+Key teleoperation
+```bash
+python ./key_teleop.py
+```
+
+## Foxglove Viz
+
+```bash
+ros2 launch rosbridge_server rosbridge_websocket_launch.xml
+```
+
+For foxglove_bridge: need to source galactic: source /opt/ros/galactic/setup.bash
+```bash
+ros2 run foxglove_bridge foxglove_bridge
+```
+
+## Connect bt: 
+
+```bash
+connect_joy
+```
+
+## Bringup
+```bash
+ros2 launch f1tenth_stack bringup_launch.py
+```
+
+No Machine:
+Check Status: sudo /usr/NX/bin/nxserver --status
+Start: sudo /usr/NX/bin/nxserver --startup
+
+## Jetson Clock
+
+```bash
+sudo /usr/bin/jetson_clocks
+```
+===
+
+## SLAM
+ros2 launch slam_toolbox online_async_launch.py params_file:=/home/rlspeed/race_stack/f1tenth/src/f1tenth_system/f1tenth_stack/config/f1tenth_online_async.yaml
+
+
+
+### save map
+ros2 service call /slam_toolbox/save_map slam_toolbox/srv/SaveMap "{name: {data: '/home/rlspeed/race_stack/f1tenth/arc'}}"
+
+
+### save posegraph
+ros2 service call /slam_toolbox/serialize_map slam_toolbox/srv/SerializePoseGraph "{filename: '/home/rlspeed/race_stack/f1tenth/hesl'}"
+
+Deserialize pose
+ros2 service call /slam_toolbox/deserialize_map slam_toolbox/srv/DeserializePoseGraph "{filename: '/home/rlspeed/race_stack/f1tenth/hesl'}"
+save map
+ros2 service call /slam_toolbox/save_map slam_toolbox/srv/SaveMap "{name: {data: '/home/rlspeed/race_stack/f1tenth/hesl'}}"
+
+===
+
+## Particle Filter 2017
+
+ros2 launch particle_filter localize_launch.py
+rviz map: the map does not show up automatically, change the durability policy to transient (Map -> Topic -> Durability Policy). This is because the map is running on server.
+
+
+===
+
+## Cartographer
+ros2 launch cartographer cartographer.launch.py
+
+### save map
+ros2 run nav2_map_server map_saver_cli -f ~/race_stack/f1tenth/test
+
+### Localization
+ros2 service call /map_server/load_map nav2_msgs/srv/LoadMap "{map_url: /home/rlspeed/race_stack/f1tenth/hesl.yaml}"
+or?
+ros2 service call /map_server/load_map nav2_msgs/srv/LoadMap \
+"{map_url: '/home/rlspeed/race_stack/f1tenth/hesl.yaml'}"
+
+
+===
+
+## EKF (odm - imu fusion)
+ros2 launch state_estimation ekf.launch.py
+
+=======
+# Final
+1. bringup: ros2 launch f1tenth_stack bringup_launch.py
+2. ekf: ros2 launch state_estimation ekf.launch.py
+3. slam: ros2 launch slam_toolbox online_async_launch.py params_file:=/home/rlspeed/race_stack/f1tenth/src/f1tenth_system/f1tenth_stack/config/f1tenth_online_async.yaml
+4. save_map: ros2 run nav2_map_server map_saver_cli -f ~/race_stack/f1tenth/test
+
+---
+5. get_traj: obtain it from the notebook
+---
+6. pf: ros2 launch particle_filter localize_launch.py
+7. run_pp: ros2 launch pure_pursuit pure_pursuit_launch.py
+===
